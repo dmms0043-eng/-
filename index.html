@@ -318,7 +318,7 @@ button.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
         <dl class="keys">
           <dt>이동</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · 시야는 마우스, 또는 방향키</dd>
           <dt>점프 / 달리기</dt><dd><kbd>Space</kbd> / <kbd>Shift</kbd></dd>
-          <dt>부수기</dt><dd>왼쪽 클릭, 또는 <kbd>Z</kbd></dd>
+          <dt>부수기 / 공격</dt><dd>왼쪽 클릭, 또는 <kbd>Z</kbd> · 검으로 몬스터 공격</dd>
           <dt>놓기 / 먹기</dt><dd>오른쪽 클릭(트랙패드는 두 손가락 탭), 또는 <kbd>X</kbd></dd>
           <dt>소지품 선택</dt><dd><kbd>1</kbd>–<kbd>9</kbd> 또는 마우스 휠</dd>
           <dt>제작</dt><dd><kbd>C</kbd> (서바이벌)</dd>
@@ -333,8 +333,8 @@ button.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
   <div id="craft" class="shade" hidden>
     <div class="card">
-      <h2>제작</h2>
-      <p class="small">재료는 소지품에서 바로 사용됩니다.</p>
+      <h2>제작대</h2>
+      <p class="small">마인크래프트식 생존 제작: 판자와 막대기로 도구와 무기를 만드세요.</p>
       <div class="recipes" id="recipes"></div>
       <h3 style="margin:8px 0 0">화로 제련</h3><p class="small">화로와 석탄, 광석이 있으면 주괴를 만들 수 있습니다.</p><div class="recipes" id="smeltRecipes"></div>
       <div class="actions"><button class="btn" id="craftClose" type="button">닫기 (C)</button></div>
@@ -361,8 +361,8 @@ button.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   var WY = 56, SEA = 10;
   var GRASS = 1, DIRT = 2, STONE = 3, SAND = 4, LOG = 5, LEAVES = 6, PLANKS = 7, BRICK = 8, COBBLE = 9;
   var ORE_COAL = 10, ORE_COPPER = 11, ORE_IRON = 12;
-  var APPLE = 100, WOODPICK = 101, STONEPICK = 102, COAL = 103, COPPER_ORE = 104, IRON_ORE = 105, IRON_INGOT = 106, COPPER_INGOT = 107, FURNACE = 108, IRONPICK = 109;
-  var NAMES = { 1: '잔디', 2: '흙', 3: '돌', 4: '모래', 5: '통나무', 6: '나뭇잎', 7: '판자', 8: '벽돌', 9: '조약돌', 10: '석탄 광석', 11: '구리 광석', 12: '철 광석', 100: '사과', 101: '나무 곡괭이', 102: '돌 곡괭이', 103: '석탄', 104: '구리 광석', 105: '철 광석', 106: '철 주괴', 107: '구리 주괴', 108: '화로', 109: '철 곡괭이' };
+  var APPLE = 100, WOODPICK = 101, STONEPICK = 102, COAL = 103, COPPER_ORE = 104, IRON_ORE = 105, IRON_INGOT = 106, COPPER_INGOT = 107, FURNACE = 108, IRONPICK = 109, WOODSWORD = 110, STONESWORD = 111, STICK = 112;
+  var NAMES = { 1: '잔디', 2: '흙', 3: '돌', 4: '모래', 5: '통나무', 6: '나뭇잎', 7: '판자', 8: '벽돌', 9: '조약돌', 10: '석탄 광석', 11: '구리 광석', 12: '철 광석', 100: '사과', 101: '나무 곡괭이', 102: '돌 곡괭이', 103: '석탄', 104: '구리 광석', 105: '철 광석', 106: '철 주괴', 107: '구리 주괴', 108: '화로', 109: '철 곡괭이', 110: '나무 검', 111: '돌 검', 112: '막대기' };
   // tiles: 0 grassTop 1 grassSide 2 dirt 3 stone 4 sand 5 logSide 6 logTop 7 leaves 8 planks 9 brick 10 cobble
   var BT = { 1: [0, 2, 1], 2: [2, 2, 2], 3: [3, 3, 3], 4: [4, 4, 4], 5: [6, 6, 5], 6: [7, 7, 7], 7: [8, 8, 8], 8: [9, 9, 9], 9: [10, 10, 10], 10: [3, 3, 3], 11: [3, 3, 3], 12: [3, 3, 3], 108: [3, 3, 3] };
   var ORE_TINT = { 10: [0.95, 0.88, 0.45], 11: [0.45, 0.82, 0.72], 12: [0.88, 0.58, 0.48] };
@@ -375,6 +375,9 @@ button.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     { out: [STONEPICK, 1], need: [[PLANKS, 2], [COBBLE, 3]] },
     { out: [FURNACE, 1], need: [[COBBLE, 8]] },
     { out: [IRONPICK, 1], need: [[IRON_INGOT, 3], [PLANKS, 2]] },
+    { out: [STICK, 4], need: [[PLANKS, 2]] },
+    { out: [WOODSWORD, 1], need: [[PLANKS, 2], [STICK, 1]] },
+    { out: [STONESWORD, 1], need: [[COBBLE, 2], [STICK, 1]] },
     { out: [BRICK, 2], need: [[COBBLE, 4]] }
   ];
   var HW = 0.3, PH = 1.8, EYE = 1.62;
@@ -852,7 +855,7 @@ button.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   var creaHot = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (id) { return { id: id, count: 1 }; });
   var selected = 0;
   function hot() { return mode === 'creative' ? creaHot : survHot; }
-  function maxStack(id) { return id >= 100 ? 1 : 64; }
+  function maxStack(id) { return id === STICK || id === COAL || id === COPPER_ORE || id === IRON_ORE || id === IRON_INGOT || id === COPPER_INGOT ? 64 : (id >= 100 ? 1 : 64); }
   function countItem(id) {
     var n = 0; survHot.forEach(function (s) { if (s && s.id === id) n += s.count; });
     return n;
@@ -911,6 +914,10 @@ button.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
       c = bitmapToCanvas(APPLE_BMP, { R: '#d8392f', r: '#8e1f1a', G: '#5fae45', B: '#6b4a2b' }, 4, 48);
     } else if (id === WOODPICK || id === STONEPICK || id === IRONPICK) {
       c = bitmapToCanvas(PICK_BMP, { H: id === WOODPICK ? '#b88b4a' : (id === IRONPICK ? '#d9e0e8' : '#8d9097'), h: '#6b4a2b' }, 4, 48);
+    } else if (id === WOODSWORD || id === STONESWORD) {
+      c = bitmapToCanvas(['.....HH.....','.....HH.....','.....HH.....','.....HH.....','.....HH.....','.....HH.....','.....HH.....','.....HH.....','....HHHH....','.....SS.....','.....SS.....','.....SS.....'], { H: id === WOODSWORD ? '#b77b3e' : '#aeb5bf', S: '#704b2a' }, 4, 48);
+    } else if (id === STICK) {
+      c = bitmapToCanvas(['...........H','..........HH','.........HH.','........HH..','.......HH...','......HH....','.....HH.....','....HH......','...HH.......','..HH........','.HH.........','HH..........'], { H: '#bd874b' }, 4, 48);
     } else {
       c = document.createElement('canvas'); c.width = c.height = 48;
       var ig = c.getContext('2d'); ig.imageSmoothingEnabled = false;
@@ -1090,7 +1097,7 @@ button.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     leg: new THREE.BoxGeometry(0.22, 0.66, 0.22), arm: new THREE.BoxGeometry(0.18, 0.62, 0.18),
     eye: new THREE.BoxGeometry(0.09, 0.09, 0.03)
   };
-  var MOB_BASE = [0x4a3f78, 0x6a5f9c, 0x3c3262];
+  var MOB_BASE = [0x347c42, 0x4c9b55, 0x245b32];
   var tmpC = new THREE.Color();
   function spawnMob(x, y, z) {
     var mb = new THREE.MeshBasicMaterial({ color: MOB_BASE[0] });
@@ -1257,12 +1264,13 @@ button.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     if (mode === 'survival') { s.count--; if (s.count <= 0) survHot[selected] = null; refreshHotbar(); }
   }
   function attackMob(m) {
-    var id = heldId(), dmg = id === STONEPICK ? 4 : (id === WOODPICK ? 3 : 2);
+    var id = heldId(), dmg = id === STONESWORD ? 7 : (id === WOODSWORD ? 5 : (id === IRONPICK ? 4 : (id === STONEPICK ? 3 : (id === WOODPICK ? 2 : 1))));
     m.hp -= dmg; m.flash = 0.18;
     var dx = m.x - P.x, dz = m.z - P.z, d = Math.sqrt(dx * dx + dz * dz) || 1;
-    m.vx += (dx / d) * 8; m.vz += (dz / d) * 8; m.vy = 5;
+    m.vx += (dx / d) * (id === STONESWORD ? 11 : 8); m.vz += (dz / d) * (id === STONESWORD ? 11 : 8); m.vy = 5;
     if (m.hp <= 0) {
       if (Math.random() < 0.35 && addItem(APPLE, 1) === 0) toast('+1 사과');
+      if (Math.random() < 0.65 && addItem(COAL, 1) === 0) toast('+1 석탄');
       removeMob(m);
     }
   }
